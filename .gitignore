@@ -1,0 +1,11 @@
+# Electron / Node (root shell)
+node_modules/
+*.log
+npm-debug.log*
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# app/ runtime data, env, builds are ignored by app/.gitignore

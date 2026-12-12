@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>ClipGenius AI — Starting</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --panel: #12121a;
+    --border: #232333;
+    --text: #e7e7ee;
+    --muted: #8b8b9e;
+    --accent: #8b5cf6;
+    --accent2: #22d3ee;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(1200px 600px at 20% -10%, #17122b 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    user-select: none;
+  }
+  .card {
+    width: min(620px, 90vw);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 34px 36px 28px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.55);
+  }
+  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+  .logo {
+    width: 46px; height: 46px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+  }
+  h1 { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+  h1 span { background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { color: var(--muted); font-size: 13px; margin-bottom: 22px; }
+
+  .status-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .spinner {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 2.5px solid #2c2c40; border-top-color: var(--accent2);
+    animation: spin .8s linear infinite; flex: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #stateText { font-size: 15px; font-weight: 600; }
+  .state-starting #stateText, .state-installing #stateText { color: var(--amber); }
+  .state-ready #stateText { color: var(--green); }
+  .state-error #stateText, .state-need-install #stateText { color: var(--red); }
+  .state-ready .spinner, .state-error .spinner, .state-need-install .spinner { display: none; }
+  .dot { display: none; width: 14px; height: 14px; border-radius: 50%; flex: none; }
+  .state-ready .dot { display: block; background: var(--green); box-shadow: 0 0 12px var(--green); }
+  .state-error .dot, .state-need-install .dot { display: block; background: var(--red); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .chip {
+    font-size: 11px; color: var(--muted); background: #0d0d14;
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 4px 11px; max-width: 100%; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap; direction: rtl;
+  }
+  .chip b { color: var(--text); font-weight: 600; direction: ltr; display: inline-block; }
+
+  #message {
+    font-size: 13.5px; line-height: 1.55; color: #c7c7d6;
+    background: #0d0d14; border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px; padding: 10px 14px; margin-bottom: 14px;
+    display: none; word-break: break-word;
+  }
+  .state-error #message, .state-need-install #message { display: block; }
+
+  #log {
+    font-family: Consolas, "Cascadia Mono", monospace;
+    font-size: 11px; line-height: 1.7; color: #6f6f85;
+    background: #08080c; border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 14px; height: 132px;
+    overflow-y: auto; white-space: pre-wrap; word-break: break-all;
+    margin-bottom: 18px;
+  }
+  #log div:last-child { color: #9d9db8; }
+
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    font: inherit; font-size: 13px; font-weight: 600;
+    padding: 9px 18px; border-radius: 9px; cursor: pointer;
+    border: 1px solid var(--border); background: #191926; color: var(--text);
+    transition: transform .06s ease, background .15s ease;
+  }
+  .btn:hover { background: #202031; }
+  .btn:active { transform: scale(.97); }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--accent), #6d28d9);
+    border-color: transparent; color: #fff;
+  }
+  .btn.primary:hover { filter: brightness(1.1); }
+  #actions { display: none; }
+  .state-error #actions, .state-need-install #actions { display: flex; }
+
+  .foot { margin-top: 16px; font-size: 11px; color: #55556b; text-align: center; }
+</style>
+</head>
+<body class="state-starting">
+  <div class="card">
+    <div class="brand">
+      <div class="logo">🎬</div>
+      <h1>ClipGenius <span>AI</span></h1>
+    </div>
+    <div class="sub">Desktop edition — launching your local editing engine</div>
+
+    <div class="status-row">
+      <div class="spinner"></div>
+      <div class="dot"></div>
+      <div id="stateText">Starting…</div>
+    </div>
+
+    <div class="chips">
+      <div class="chip" id="chipBackend" style="display:none">project: <b></b></div>
+      <div class="chip" id="chipPython" style="display:none">python: <b></b></div>
+      <div class="chip" id="chipPort" style="display:none">port: <b></b></div>
+    </div>
+
+    <div id="message"></div>
+    <div id="log"></div>
+
+    <div class="actions" id="actions">
+      <button class="btn primary" id="btnInstall" style="display:none">⚙ Install dependencies</button>
+      <button class="btn" id="btnRetry">↻ Retry</button>
+      <button class="btn" id="btnLog">📁 Open log</button>
+    </div>
+
+    <div class="foot">Reads your existing ClipGenius project — website &amp; GitHub repo untouched.</div>
+  </div>
+
+<script>
+  const api = window.clipgenius;
+  const body = document.body;
+  const stateText = document.getElementById("stateText");
+  const message = document.getElementById("message");
+  const logEl = document.getElementById("log");
+  const btnInstall = document.getElementById("btnInstall");
+
+  const STATE_LABEL = {
+    starting: "Starting ClipGenius AI…",
+    installing: "Installing dependencies…",
+    ready: "Ready — launching editor…",
+    error: "Startup problem",
+    "need-install": "Dependencies missing",
+  };
+
+  function chip(id, value) {
+    const el = document.getElementById(id);
+    if (!value) { el.style.display = "none"; return; }
+    el.style.display = "";
+    el.querySelector("b").textContent = value;
+  }
+
+  function render(s) {
+    body.className = "state-" + s.state;
+    stateText.textContent = s.message && (s.state === "error" || s.state === "need-install")
+      ? STATE_LABEL[s.state]
+      : (STATE_LABEL[s.state] || s.state);
+    if (s.message && (s.state === "error" || s.state === "need-install")) {
+      message.textContent = s.message;
+    }
+    chip("chipBackend", s.backendDir);
+    chip("chipPython", s.python ? s.python + (s.version ? " · " + s.version.replace("Python ", "") : "") : "");
+    chip("chipPort", s.port);
+    btnInstall.style.display = s.canInstall ? "" : "none";
+
+    const lines = s.lines || [];
+    logEl.innerHTML = lines.slice(-8).map((l) =>
+      "<div>" + l.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</div>"
+    ).join("");
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  api.onStatus(render);
+  document.getElementById("btnRetry").onclick = () => api.retry();
+  document.getElementById("btnLog").onclick = () => api.openLog();
+  btnInstall.onclick = () => api.installDeps();
+</script>
+</body>
+</html>

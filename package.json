@@ -1,0 +1,16 @@
+{
+  "name": "clipgenius-desktop",
+  "version": "1.0.0",
+  "description": "ClipGenius AI — desktop app shell (wraps the local web build; website untouched)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test_launcher.js",
+    "pack": "electron-builder --win portable"
+  },
+  "author": "ClipGenius",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^45.7.0"
+  }
+}
